@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Seven Jewels — Flashcards</title>
+<title>Alpha Phi Alpha — Flashcards</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -476,6 +476,36 @@
     margin-top: 12px;
   }
 
+  /* ─── DECK SWITCHER ─── */
+  .deck-switcher {
+    display: flex;
+    gap: 0;
+    margin-bottom: 24px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    position: relative;
+    z-index: 1;
+  }
+
+  .deck-btn {
+    padding: 10px 24px;
+    background: transparent;
+    border: none;
+    color: var(--gold-dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-right: 1px solid var(--border);
+  }
+  .deck-btn:last-child { border-right: none; }
+  .deck-btn.active { background: rgba(201,168,76,0.15); color: var(--gold-light); }
+  .deck-btn:hover:not(.active) { color: var(--gold); background: rgba(201,168,76,0.05); }
+
   /* ─── FOOTER ─── */
   .footer-motto {
     margin-top: 40px;
@@ -494,9 +524,15 @@
 
 <div class="header">
   <div class="sphinx">𓂀</div>
-  <h1>The Seven Jewels</h1>
-  <div class="subtitle">Alpha Phi Alpha Fraternity, Inc.</div>
+  <h1 id="deck-title">The Seven Jewels</h1>
+  <div class="subtitle" id="deck-subtitle">Alpha Phi Alpha Fraternity, Inc. — Cornell, 1906</div>
   <div class="divider"></div>
+</div>
+
+<!-- DECK SWITCHER -->
+<div class="deck-switcher">
+  <button class="deck-btn active" onclick="switchDeck('jewels')">The Seven Jewels</button>
+  <button class="deck-btn" onclick="switchDeck('mu')">Mu Chapter Founders</button>
 </div>
 
 <!-- MODE TOGGLE -->
@@ -572,81 +608,91 @@
 
 <script>
 const JEWELS = [
-  {
-    first: "Henry",
-    middle: "Arthur",
-    last: "Callis",
-    initials: "H.A.C."
-  },
-  {
-    first: "Charles",
-    middle: "Henry",
-    last: "Chapman",
-    initials: "C.H.C."
-  },
-  {
-    first: "Eugene",
-    middle: "Kinckle",
-    last: "Jones",
-    initials: "E.K.J."
-  },
-  {
-    first: "George",
-    middle: "Biddle",
-    last: "Kelley",
-    initials: "G.B.K."
-  },
-  {
-    first: "Nathaniel",
-    middle: "Allison",
-    last: "Murray",
-    initials: "N.A.M."
-  },
-  {
-    first: "Robert",
-    middle: "Harold",
-    last: "Ogle",
-    initials: "R.H.O."
-  },
-  {
-    first: "Vertner",
-    middle: "Woodson",
-    last: "Tandy",
-    initials: "V.W.T."
-  }
+  { first: "Henry",     middle: "Arthur",   last: "Callis",   initials: "H.A.C.", role: "Physician & civil rights advocate" },
+  { first: "Charles",   middle: "Henry",    last: "Chapman",  initials: "C.H.C.", role: "Educator & fraternity leader" },
+  { first: "Eugene",    middle: "Kinckle",  last: "Jones",    initials: "E.K.J.", role: "Executive Director, National Urban League" },
+  { first: "George",    middle: "Biddle",   last: "Kelley",   initials: "G.B.K.", role: "Engineer & fraternity organizer" },
+  { first: "Nathaniel", middle: "Allison",  last: "Murray",   initials: "N.A.M.", role: "Fraternity builder & community leader" },
+  { first: "Robert",    middle: "Harold",   last: "Ogle",     initials: "R.H.O.", role: "Rented room from the Singletons" },
+  { first: "Vertner",   middle: "Woodson",  last: "Tandy",    initials: "V.W.T.", role: "First licensed Black architect in New York" }
 ];
 
-let order = [0,1,2,3,4,5,6];
+const MU_FOUNDERS = [
+  { first: "James",     middle: "L.",       last: "Titus",    initials: "J.L.T.", role: "Co-called the founding meeting" },
+  { first: "Gale",      middle: "P.",       last: "Hilyer",   initials: "G.P.H.", role: "Co-called the founding meeting" },
+  { first: "Benjamin",  middle: "F.",       last: "Bullock",  initials: "B.F.B.", role: "First initiate of Mu Chapter" },
+  { first: "Raymond",   middle: "W.",       last: "Cannon",   initials: "R.W.C.", role: "First initiate of Mu Chapter" },
+  { first: "Jasper",    middle: "Jr.",      last: "Gibbs",    initials: "J.G.",   role: "First initiate of Mu Chapter" },
+  { first: "John",      middle: "H.",       last: "Hickman",  initials: "J.H.H.", role: "First initiate of Mu Chapter" },
+  { first: "Reuben",    middle: "C.",       last: "McCullough", initials: "R.C.M.", role: "First initiate of Mu Chapter" },
+  { first: "Frederick", middle: "L.",       last: "Parker",   initials: "F.L.P.", role: "First initiate of Mu Chapter" },
+  { first: "Nelson",    middle: "D.",       last: "Ricks",    initials: "N.D.R.", role: "First initiate of Mu Chapter" },
+  { first: "Louis",     middle: "",         last: "Valle",    initials: "L.V.",   role: "First initiate of Mu Chapter" }
+];
+
+let activeDeck = JEWELS;
+let deckKey = 'jewels';
+
+let order = [];
 let currentIdx = 0;
 let isFlipped = false;
 let seenCards = new Set();
 let currentMode = 'flip';
 
+function switchDeck(key) {
+  deckKey = key;
+  activeDeck = key === 'jewels' ? JEWELS : MU_FOUNDERS;
+  document.querySelectorAll('.deck-btn').forEach((b, i) =>
+    b.classList.toggle('active', ['jewels','mu'][i] === key)
+  );
+  document.getElementById('deck-title').textContent =
+    key === 'jewels' ? 'The Seven Jewels' : 'Mu Chapter Founders';
+  document.getElementById('deck-subtitle').textContent =
+    key === 'jewels' ? 'Alpha Phi Alpha Fraternity, Inc. — Cornell, 1906' : 'University of Minnesota — Founded April 12, 1912';
+
+  order = activeDeck.map((_, i) => i);
+  currentIdx = 0;
+  seenCards.clear();
+  recallScore = 0;
+  recallIdx = 0;
+  recallOrder = activeDeck.map((_, i) => i);
+
+  if (currentMode === 'flip') renderCard();
+  else if (currentMode === 'grid') renderGrid();
+  else if (currentMode === 'recall') renderRecall();
+}
+
 // ─── FLIP MODE ───
 function renderCard() {
-  const jewel = JEWELS[order[currentIdx]];
+  const jewel = activeDeck[order[currentIdx]];
   const num = order[currentIdx] + 1;
+  const total = activeDeck.length;
   isFlipped = false;
   document.getElementById('card-inner').classList.remove('flipped');
   document.getElementById('jewel-num').textContent = num;
   document.getElementById('front-num').textContent = num;
-  document.getElementById('front-text').textContent = `What is the full name of Jewel #${num}?`;
+  document.getElementById('front-text').textContent =
+    deckKey === 'jewels'
+      ? `What is the full name of Jewel #${num}?`
+      : `Who is Mu Founder #${num}?`;
   document.getElementById('front-initials').textContent = jewel.initials;
-  document.getElementById('back-name').textContent = `${jewel.first} ${jewel.middle} ${jewel.last}`;
+  document.getElementById('back-name').textContent =
+    jewel.middle ? `${jewel.first} ${jewel.middle} ${jewel.last}` : `${jewel.first} ${jewel.last}`;
 
   const parts = document.getElementById('back-parts');
   parts.innerHTML = `
     <div class="name-part"><span>First</span><br>${jewel.first}</div>
-    <div class="name-part"><span>Middle</span><br>${jewel.middle}</div>
+    ${jewel.middle ? `<div class="name-part"><span>Middle</span><br>${jewel.middle}</div>` : ''}
     <div class="name-part"><span>Last</span><br>${jewel.last}</div>
     <div class="name-part"><span>Initials</span><br>${jewel.initials}</div>
+    <div class="name-part" style="grid-column:1/-1"><span>Role</span><br><span style="font-size:11px;color:var(--text)">${jewel.role}</span></div>
   `;
 
   seenCards.add(currentIdx);
   renderDots();
-  document.getElementById('prog-label').textContent = `${currentIdx + 1} / 7`;
+  document.getElementById('prog-label').textContent = `${currentIdx + 1} / ${total}`;
   document.getElementById('prev-btn').disabled = currentIdx === 0;
-  document.getElementById('next-btn').disabled = currentIdx === 6;
+  document.getElementById('next-btn').disabled = currentIdx === total - 1;
 }
 
 function flipCard() {
@@ -655,7 +701,7 @@ function flipCard() {
 }
 
 function nextCard() {
-  if (currentIdx < 6) { currentIdx++; renderCard(); }
+  if (currentIdx < activeDeck.length - 1) { currentIdx++; renderCard(); }
 }
 
 function prevCard() {
@@ -675,7 +721,7 @@ function shuffleCards() {
 function renderDots() {
   const container = document.getElementById('prog-dots');
   container.innerHTML = '';
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < activeDeck.length; i++) {
     const d = document.createElement('div');
     d.className = 'dot' + (i === currentIdx ? ' current' : i < currentIdx ? ' seen' : '');
     d.onclick = () => { currentIdx = i; renderCard(); };
@@ -687,31 +733,41 @@ function renderDots() {
 function renderGrid() {
   const grid = document.getElementById('jewels-grid');
   grid.innerHTML = '';
-  JEWELS.forEach((j, i) => {
+  activeDeck.forEach((j, i) => {
     const card = document.createElement('div');
     card.className = 'jewel-card';
     card.setAttribute('data-num', i + 1);
+    const fullName = j.middle ? `${j.first} ${j.middle} ${j.last}` : `${j.first} ${j.last}`;
     card.innerHTML = `
       <div class="jewel-card-name">
         <span class="first">${j.first}</span>
-        <span class="middle"> ${j.middle}</span><br>
+        ${j.middle ? `<span class="middle"> ${j.middle}</span>` : ''}<br>
         <span class="last">${j.last}</span>
       </div>
       <div class="jewel-initials">${j.initials}</div>
+      <div style="margin-top:8px; font-size:11px; color:var(--gold-dim); line-height:1.4">${j.role}</div>
     `;
     grid.appendChild(card);
   });
+
+  // Update grid title
+  document.querySelector('.grid-title').textContent =
+    deckKey === 'jewels' ? 'Cornell University, 1906' : 'University of Minnesota, 1912';
 }
 
 // ─── RECALL MODE ───
-let recallOrder = [0,1,2,3,4,5,6];
+let recallOrder = JEWELS.map((_, i) => i);
 let recallIdx = 0;
 let recallScore = 0;
 let recallAnswered = false;
 
 function renderRecall() {
-  const jewel = JEWELS[recallOrder[recallIdx]];
-  document.getElementById('recall-q').textContent = `What is the full name of Jewel #${recallOrder[recallIdx] + 1}?`;
+  const jewel = activeDeck[recallOrder[recallIdx]];
+  const num = recallOrder[recallIdx] + 1;
+  document.getElementById('recall-q').textContent =
+    deckKey === 'jewels'
+      ? `What is the full name of Jewel #${num}?`
+      : `Who is Mu Founder #${num}?`;
   document.getElementById('recall-initials').textContent = jewel.initials;
   document.getElementById('recall-input').value = '';
   document.getElementById('recall-input').className = 'recall-input';
@@ -728,50 +784,41 @@ function renderRecall() {
 
 function checkRecall() {
   if (recallAnswered) return;
-  const jewel = JEWELS[recallOrder[recallIdx]];
-  const full = `${jewel.first} ${jewel.middle} ${jewel.last}`.toLowerCase();
+  const jewel = activeDeck[recallOrder[recallIdx]];
+  const full = (jewel.middle
+    ? `${jewel.first} ${jewel.middle} ${jewel.last}`
+    : `${jewel.first} ${jewel.last}`).toLowerCase();
   const input = document.getElementById('recall-input').value.trim().toLowerCase();
   const inputEl = document.getElementById('recall-input');
   const fb = document.getElementById('recall-feedback');
+  const displayName = jewel.middle
+    ? `${jewel.first} ${jewel.middle} ${jewel.last}`
+    : `${jewel.first} ${jewel.last}`;
 
   const normalize = s => s.replace(/\s+/g, ' ').trim();
   const correct = normalize(input) === normalize(full);
-
-  // Partial check — all three parts present
   const hasFirst = input.includes(jewel.first.toLowerCase());
-  const hasMiddle = input.includes(jewel.middle.toLowerCase());
   const hasLast = input.includes(jewel.last.toLowerCase());
-  const partial = hasFirst && hasMiddle && hasLast && !correct;
+  const hasMiddle = !jewel.middle || input.includes(jewel.middle.toLowerCase());
+  const partial = hasFirst && hasLast && hasMiddle && !correct;
 
-  if (correct) {
+  if (correct || partial) {
     inputEl.className = 'recall-input correct';
-    fb.textContent = '✓ Correct! ' + jewel.first + ' ' + jewel.middle + ' ' + jewel.last;
-    fb.style.color = '#4ade80';
-    recallScore++;
-    document.getElementById('recall-score-val').textContent = recallScore;
-  } else if (partial) {
-    inputEl.className = 'recall-input correct';
-    fb.textContent = '✓ Close enough! Full name: ' + jewel.first + ' ' + jewel.middle + ' ' + jewel.last;
-    fb.style.color = '#f9e2af';
+    fb.textContent = (correct ? '✓ Correct! ' : '✓ Close enough! ') + displayName;
+    fb.style.color = correct ? '#4ade80' : '#f9e2af';
     recallScore++;
     document.getElementById('recall-score-val').textContent = recallScore;
   } else {
     inputEl.className = 'recall-input wrong';
-    fb.textContent = '✗ The answer is: ' + jewel.first + ' ' + jewel.middle + ' ' + jewel.last;
+    fb.textContent = '✗ The answer is: ' + displayName;
     fb.style.color = '#f38ba8';
   }
 
   recallAnswered = true;
   const nextBtn = document.getElementById('recall-next-btn');
-  if (recallIdx < recallOrder.length - 1) {
-    nextBtn.textContent = 'Next Jewel →';
-    nextBtn.style.opacity = '1';
-    nextBtn.style.pointerEvents = 'auto';
-  } else {
-    nextBtn.textContent = 'See Results →';
-    nextBtn.style.opacity = '1';
-    nextBtn.style.pointerEvents = 'auto';
-  }
+  nextBtn.textContent = recallIdx < recallOrder.length - 1 ? 'Next →' : 'See Results →';
+  nextBtn.style.opacity = '1';
+  nextBtn.style.pointerEvents = 'auto';
 }
 
 function nextRecall() {
@@ -782,13 +829,14 @@ function nextRecall() {
     const score = recallScore;
     const total = recallOrder.length;
     document.getElementById('recall-feedback').textContent =
-      `Final Score: ${score}/${total} — ${score === total ? '🏆 Perfect! Ice Cold.' : score >= 5 ? '💪 Almost there, keep drilling.' : '📖 Keep studying the names.'}`;
+      `Final Score: ${score}/${total} — ${score === total ? '🏆 Perfect! Ice Cold.' : score >= Math.ceil(total*0.7) ? '💪 Almost there, keep drilling.' : '📖 Keep studying the names.'}`;
     document.getElementById('recall-feedback').style.color = 'var(--gold-light)';
     const nextBtn = document.getElementById('recall-next-btn');
     nextBtn.textContent = '↺ Restart';
     nextBtn.onclick = () => {
       recallScore = 0;
       recallIdx = 0;
+      recallOrder = activeDeck.map((_, i) => i);
       for (let i = recallOrder.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [recallOrder[i], recallOrder[j]] = [recallOrder[j], recallOrder[i]];
@@ -809,10 +857,12 @@ function setMode(mode) {
   document.getElementById('recall-mode').style.display = mode === 'recall' ? 'block' : 'none';
 
   if (mode === 'grid') renderGrid();
-  if (mode === 'recall') { recallScore = 0; recallIdx = 0; renderRecall(); }
+  if (mode === 'recall') { recallScore = 0; recallIdx = 0; recallOrder = activeDeck.map((_,i)=>i); renderRecall(); }
 }
 
 // Init
+order = JEWELS.map((_, i) => i);
+recallOrder = JEWELS.map((_, i) => i);
 renderCard();
 </script>
 </body>
